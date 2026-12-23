@@ -3,6 +3,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { db } from "@/utils/db";
 import { ResumeProfile } from "@/utils/schema";
 import { createChatSession, cleanAndParseJson, extractTextFromPdfBuffer } from "@/utils/ClaudeAIModal";
+import { analyzeResumeDeterministically } from "@/utils/resumeHeuristicAnalyzer";
 
 export const maxDuration = 60;
 
@@ -153,69 +154,11 @@ Return ONLY a valid JSON object in this exact structure:
       console.warn("[POST /api/resume/analyze] Claude parsing error:", aiErr.message);
     }
 
-    // High quality fallback if AI format failed
+    // Content-aware deterministic fallback if AI format failed or API key is unavailable
     if (!analysis || typeof analysis.overallScore === "undefined") {
-      analysis = {
-        overallScore: 78,
-        atsScore: 74,
-        skillsScore: 80,
-        projectScore: 76,
-        experienceScore: 72,
-        formattingScore: 88,
-        roleMatchScore: 80,
-        personalInfo: {
-          name: "Candidate",
-          summary: `Aspiring ${targetRole} with hands-on project experience in modern software stacks.`
-        },
-        education: [
-          { degree: "Computer Science & Engineering", institution: "Technical University", year: "2025" }
-        ],
-        categorizedSkills: {
-          languages: ["JavaScript", "TypeScript", "Python", "SQL"],
-          frameworks: ["React", "Next.js", "Node.js", "Express"],
-          databases: ["PostgreSQL", "MongoDB", "MySQL"],
-          tools: ["Git", "Docker", "Postman"],
-          cloud: ["AWS", "Vercel"],
-          coreCS: ["DSA", "OOP", "DBMS"]
-        },
-        projects: [
-          {
-            name: "Full Stack Web Application",
-            technologies: ["React", "Node.js", "SQL"],
-            description: "Built end-to-end full stack web platform with user authentication and database persistence.",
-            keyHighlight: "Designed RESTful API endpoints and modular UI components."
-          }
-        ],
-        experience: [
-          {
-            company: "Tech Projects / Internship",
-            role: "Developer",
-            duration: "2024 - Present",
-            responsibilities: ["Developed responsive web interfaces and integrated backend APIs."]
-          }
-        ],
-        roleComparison: {
-          strongSkills: ["JavaScript", "React", "Node.js", "SQL"],
-          missingSkills: ["Docker Containerization", "Microservices Architecture", "Redis Caching", "CI/CD Pipelines"],
-          recommendedSkills: ["System Design Trade-offs", "Unit & Integration Testing"]
-        },
-        resumeInterviewQuestions: [
-          {
-            question: `In your web application project, how did you handle state synchronization, security, and database query optimization?`,
-            focus: "Full-Stack Architecture"
-          },
-          {
-            question: `How did you structure your API endpoints and error handling across asynchronous services?`,
-            focus: "Backend & API Design"
-          }
-        ],
-        improvements: [
-          { priority: "high", issue: "Add quantified impact metrics", suggestion: "Include specific numbers (e.g., reduced latency by 25%, served 500+ requests)." },
-          { priority: "medium", issue: "Add missing industry keywords", suggestion: `Incorporate key terms for ${targetRole} like CI/CD, Containerization, and Performance Monitoring.` }
-        ],
-        missingKeywords: ["Docker", "Microservices", "REST API Design", "Testing", "CI/CD"],
-        summary: `Strong technical baseline for ${targetRole}. Adding quantified metrics to project bullet points and incorporating containerization keywords will substantially boost ATS match rates.`
-      };
+      analysis = analyzeResumeDeterministically(resumeText, targetRole);
+    } else {
+      analysis.analysisMode = "ai";
     }
 
     // Persist to DB

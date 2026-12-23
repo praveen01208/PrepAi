@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 const TARGET_ROLES = [
+  "Python Developer",
   "Full Stack Developer",
   "Java Backend Developer",
   "Frontend Engineer",
