@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 const TARGET_ROLES = [
+  "Python Full Stack Developer",
   "Python Developer",
   "Full Stack Developer",
   "Java Backend Developer",
@@ -389,15 +390,52 @@ export default function ResumeAnalyzerPage() {
               </div>
 
               <div className="glass-panel rounded-3xl border border-rose-500/20 p-6 space-y-3">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-rose-400" /> Missing Skills for {targetRole}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {result.roleComparison.missingSkills?.map((skill, i) => (
-                    <span key={i} className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-semibold flex items-center gap-1.5">
-                      <XCircle className="w-3.5 h-3.5" /> {skill}
-                    </span>
-                  ))}
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5 text-rose-400" /> Critical Missing Skills for {targetRole}
+                  </h3>
+                  <span className="text-[11px] text-slate-400 font-medium">Role-Prioritized</span>
+                </div>
+                <div className="rounded-2xl border border-white/10 overflow-hidden bg-slate-950/40">
+                  <div className="grid grid-cols-12 px-4 py-2 bg-white/5 border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="col-span-8">Missing Skill</div>
+                    <div className="col-span-4 text-right">Priority</div>
+                  </div>
+                  <div className="divide-y divide-white/5">
+                    {(result.roleComparison.prioritizedMissingSkills ||
+                      result.roleComparison.missingSkills?.map((s, idx) => ({
+                        skill: s,
+                        priority: idx < 2 ? "Critical" : idx < 4 ? "High" : "Medium",
+                        reason: `Required for ${targetRole} and missing or not demonstrated in resume`
+                      })) || []
+                    ).map((item, i) => {
+                      const p = item.priority || "High";
+                      const badgeStyle =
+                        p === "Critical"
+                          ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                          : p === "High"
+                          ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                          : "bg-cyan-500/15 text-cyan-300 border-cyan-500/30";
+                      return (
+                        <div key={i} className="grid grid-cols-12 items-center px-4 py-2.5 gap-2">
+                          <div className="col-span-8">
+                            <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                              <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                              <span>{item.skill}</span>
+                            </div>
+                            {item.reason && (
+                              <p className="text-[11px] text-slate-400 pl-5 mt-0.5 leading-snug">{item.reason}</p>
+                            )}
+                          </div>
+                          <div className="col-span-4 flex justify-end">
+                            <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeStyle}`}>
+                              {p}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

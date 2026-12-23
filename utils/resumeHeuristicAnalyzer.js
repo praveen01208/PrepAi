@@ -31,14 +31,83 @@ const SKILL_CATALOG = {
 };
 
 const ROLE_REQUIREMENTS = {
-  python: ["Python", "Flask", "FastAPI", "Django", "SQL", "PostgreSQL", "SQLite", "Git", "REST APIs", "Docker", "Pytest", "OOP"],
-  backend: ["Python", "Java", "Node.js", "Express", "Spring Boot", "SQL", "PostgreSQL", "Redis", "Docker", "REST APIs", "Microservices", "CI/CD"],
-  fullstack: ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "SQL", "PostgreSQL", "MongoDB", "Git", "REST APIs", "Docker", "Tailwind CSS"],
-  frontend: ["JavaScript", "TypeScript", "React", "Next.js", "HTML", "CSS", "Tailwind CSS", "Git", "REST APIs", "Jest"],
-  data: ["Python", "SQL", "Pandas", "NumPy", "Matplotlib", "PostgreSQL", "MySQL", "Excel", "Statistics"],
-  aiml: ["Python", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "PyTorch", "SQL", "Git", "REST APIs"],
-  devops: ["Docker", "Kubernetes", "Linux", "AWS", "CI/CD", "Git", "Python"],
-  sde: ["Python", "Java", "C++", "JavaScript", "Data Structures", "Algorithms", "OOP", "SQL", "Git", "System Design", "REST APIs"]
+  python_fullstack: [
+    { skill: "Python", priority: "Critical", reason: "Core backend language required for the role" },
+    { skill: "Django / FastAPI", priority: "Critical", reason: "Production Python web framework expected for full-stack APIs" },
+    { skill: "REST API Development", priority: "Critical", reason: "Required for building & integrating client-server endpoints" },
+    { skill: "Database Management (SQL/PostgreSQL)", priority: "High", reason: "Relational data modeling and query optimization" },
+    { skill: "React.js", priority: "High", reason: "Modern component-based frontend framework" },
+    { skill: "Docker", priority: "Medium", reason: "Containerization for consistent dev and deployment" },
+    { skill: "AWS / Cloud Deployment", priority: "Medium", reason: "Cloud hosting and production deployment readiness" }
+  ],
+  python: [
+    { skill: "Python", priority: "Critical", reason: "Primary programming language for backend & scripting" },
+    { skill: "Django / FastAPI", priority: "Critical", reason: "Production Python web framework beyond basic scripting" },
+    { skill: "REST APIs", priority: "Critical", reason: "Designing, validating, and securing HTTP APIs" },
+    { skill: "PostgreSQL / SQL", priority: "High", reason: "Relational database querying and schema design" },
+    { skill: "Pytest / Unit Testing", priority: "High", reason: "Automated test coverage and reliability" },
+    { skill: "Docker", priority: "Medium", reason: "Containerized application packaging" },
+    { skill: "Git", priority: "Medium", reason: "Version control and collaborative PR workflows" }
+  ],
+  backend: [
+    { skill: "Node.js / Python / Java", priority: "Critical", reason: "Core server-side runtime & language" },
+    { skill: "REST APIs", priority: "Critical", reason: "Service interface design and error handling" },
+    { skill: "PostgreSQL / SQL", priority: "Critical", reason: "Transactional data persistence & indexing" },
+    { skill: "Redis Caching", priority: "High", reason: "Low-latency caching and session management" },
+    { skill: "Microservices Architecture", priority: "High", reason: "Scalable distributed service design" },
+    { skill: "Docker", priority: "Medium", reason: "Container orchestration & portability" },
+    { skill: "CI/CD Pipelines", priority: "Medium", reason: "Automated build, test, and deployment" }
+  ],
+  fullstack: [
+    { skill: "JavaScript / TypeScript", priority: "Critical", reason: "End-to-end typed web development" },
+    { skill: "React / Next.js", priority: "Critical", reason: "Modern SSR and component-driven UI" },
+    { skill: "Node.js / Express", priority: "Critical", reason: "Backend API and server logic" },
+    { skill: "PostgreSQL / MongoDB", priority: "High", reason: "Full-stack database persistence" },
+    { skill: "REST APIs", priority: "High", reason: "Client-server data communication" },
+    { skill: "Docker", priority: "Medium", reason: "Containerized deployment" },
+    { skill: "Tailwind CSS", priority: "Medium", reason: "Responsive utility-first styling" }
+  ],
+  frontend: [
+    { skill: "JavaScript / TypeScript", priority: "Critical", reason: "Core frontend programming & type safety" },
+    { skill: "React / Next.js", priority: "Critical", reason: "Component architecture and routing" },
+    { skill: "HTML / CSS", priority: "Critical", reason: "Semantic markup and responsive layouts" },
+    { skill: "Tailwind CSS", priority: "High", reason: "Modern UI styling system" },
+    { skill: "REST APIs", priority: "High", reason: "Frontend-backend data fetching & state" },
+    { skill: "Jest / Unit Testing", priority: "Medium", reason: "UI component and logic verification" }
+  ],
+  data: [
+    { skill: "SQL", priority: "Critical", reason: "Data extraction, joins, and aggregation" },
+    { skill: "Python", priority: "Critical", reason: "Data manipulation and automation" },
+    { skill: "Pandas / NumPy", priority: "Critical", reason: "Tabular data cleaning and analysis" },
+    { skill: "PostgreSQL / MySQL", priority: "High", reason: "Relational warehouse querying" },
+    { skill: "Matplotlib", priority: "High", reason: "Data visualization and reporting" },
+    { skill: "Excel / Statistics", priority: "Medium", reason: "Exploratory analysis and KPI modeling" }
+  ],
+  aiml: [
+    { skill: "Python", priority: "Critical", reason: "Primary ML/AI ecosystem language" },
+    { skill: "Pandas / NumPy", priority: "Critical", reason: "Feature engineering and tensor prep" },
+    { skill: "Scikit-learn", priority: "Critical", reason: "Classical ML modeling & evaluation" },
+    { skill: "TensorFlow / PyTorch", priority: "High", reason: "Deep learning model training" },
+    { skill: "SQL", priority: "High", reason: "Dataset querying and pipelines" },
+    { skill: "REST APIs", priority: "Medium", reason: "Model serving and inference endpoints" }
+  ],
+  devops: [
+    { skill: "Docker", priority: "Critical", reason: "Containerization & image optimization" },
+    { skill: "Kubernetes", priority: "Critical", reason: "Container orchestration at scale" },
+    { skill: "CI/CD Pipelines", priority: "Critical", reason: "Automated build, test, and release" },
+    { skill: "AWS / Cloud", priority: "High", reason: "Cloud infrastructure provisioning" },
+    { skill: "Linux", priority: "High", reason: "Server administration & shell scripting" },
+    { skill: "Python", priority: "Medium", reason: "Infrastructure automation scripting" }
+  ],
+  sde: [
+    { skill: "Data Structures & Algorithms", priority: "Critical", reason: "Core problem-solving for technical rounds" },
+    { skill: "Python / Java / C++", priority: "Critical", reason: "Primary coding interview language" },
+    { skill: "OOP", priority: "Critical", reason: "Clean modular software design" },
+    { skill: "SQL", priority: "High", reason: "Database querying and schema design" },
+    { skill: "REST APIs", priority: "High", reason: "Backend service integration" },
+    { skill: "System Design", priority: "Medium", reason: "Scalability and architecture fundamentals" },
+    { skill: "Git", priority: "Medium", reason: "Collaborative version control" }
+  ]
 };
 
 const WEAK_PHRASES = [
@@ -71,6 +140,7 @@ function clamp(val, min = 0, max = 100) {
 
 function getTargetRoleKey(targetRole = "") {
   const r = targetRole.toLowerCase();
+  if (r.includes("python") && r.includes("full")) return "python_fullstack";
   if (r.includes("python")) return "python";
   if (r.includes("frontend")) return "frontend";
   if (r.includes("java") || r.includes("backend")) return "backend";
@@ -79,6 +149,32 @@ function getTargetRoleKey(targetRole = "") {
   if (r.includes("ai") || r.includes("ml")) return "aiml";
   if (r.includes("devops")) return "devops";
   return "sde";
+}
+
+const SKILL_SYNONYMS = {
+  "rest api development": ["rest apis", "rest api", "restful api", "restful apis"],
+  "database management": ["sql", "postgresql", "mysql", "sqlite", "mongodb", "dbms"],
+  "react.js": ["react", "next.js", "reactjs"],
+  "aws": ["aws", "gcp", "azure", "vercel", "cloud deployment"],
+  "cloud deployment": ["aws", "gcp", "azure", "vercel", "cloud deployment"],
+  "pytest": ["pytest", "unit testing", "jest"]
+};
+
+function isRequirementDemonstrated(reqSkill, cleanText, allMatchedSkills, hasRealProjects) {
+  const rawParts = reqSkill.split("/").map((p) => p.replace(/\(.*?\)/g, "").trim()).filter(Boolean);
+  const expandedParts = new Set(rawParts.map((p) => p.toLowerCase()));
+  for (const p of rawParts) {
+    const syns = SKILL_SYNONYMS[p.toLowerCase()];
+    if (syns) syns.forEach((s) => expandedParts.add(s));
+  }
+  const foundInSkills = Array.from(expandedParts).some((p) =>
+    allMatchedSkills.some((m) => m.toLowerCase() === p) || hasTerm(cleanText, p)
+  );
+  if (!foundInSkills) return { matched: false, reason: "Not found in resume" };
+  if (!hasRealProjects && rawParts.length > 0) {
+    return { matched: false, reason: "Mentioned without project or work demonstration" };
+  }
+  return { matched: true, reason: "" };
 }
 
 function splitSections(lines) {
@@ -260,13 +356,31 @@ export function analyzeResumeDeterministically(resumeText, targetRole = "Softwar
   }
   experienceScore = clamp(experienceScore, 15, 94);
 
-  // Role Match
+  // Role Match & Prioritized Missing Skills
   const roleKey = getTargetRoleKey(targetRole);
-  const expectedSkills = ROLE_REQUIREMENTS[roleKey] || ROLE_REQUIREMENTS.sde;
-  const strongSkills = expectedSkills.filter((s) => allMatchedSkills.some((m) => m.toLowerCase() === s.toLowerCase()));
-  const missingSkills = expectedSkills.filter((s) => !strongSkills.includes(s)).slice(0, 6);
+  const expectedReqs = ROLE_REQUIREMENTS[roleKey] || ROLE_REQUIREMENTS.sde;
+  const strongSkills = [];
+  const prioritizedMissingSkills = [];
+
+  for (const req of expectedReqs) {
+    const check = isRequirementDemonstrated(req.skill, cleanText, allMatchedSkills, hasRealProjects);
+    if (check.matched) {
+      strongSkills.push(req.skill);
+    } else {
+      prioritizedMissingSkills.push({
+        skill: req.skill,
+        priority: req.priority,
+        reason: check.reason === "Not found in resume" ? req.reason : `${check.reason} (${req.reason.toLowerCase()})`
+      });
+    }
+  }
+
+  const priorityRank = { Critical: 0, High: 1, Medium: 2 };
+  prioritizedMissingSkills.sort((a, b) => (priorityRank[a.priority] ?? 3) - (priorityRank[b.priority] ?? 3));
+
+  const missingSkills = prioritizedMissingSkills.map((m) => m.skill).slice(0, 6);
   const roleMatchScore = clamp(
-    25 + (strongSkills.length / Math.max(expectedSkills.length, 1)) * 65 - weakMatches.length * 4,
+    25 + (strongSkills.length / Math.max(expectedReqs.length, 1)) * 65 - weakMatches.length * 4,
     18,
     95
   );
@@ -386,6 +500,7 @@ export function analyzeResumeDeterministically(resumeText, targetRole = "Softwar
     roleComparison: {
       strongSkills,
       missingSkills,
+      prioritizedMissingSkills: prioritizedMissingSkills.slice(0, 6),
       recommendedSkills: missingSkills.slice(0, 3)
     },
     resumeInterviewQuestions,

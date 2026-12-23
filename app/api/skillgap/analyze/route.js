@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createChatSession, cleanAndParseJson } from "@/utils/ClaudeAIModal";
+import { analyzeSkillGapDeterministically } from "@/utils/skillGapHeuristicAnalyzer";
 
 export const maxDuration = 60;
 
@@ -50,6 +51,7 @@ Return ONLY a valid JSON object in this exact schema (no trailing commas, proper
     {
       "skill": "Microservices Architecture",
       "priority": "critical",
+      "reason": "Required by target role and missing from candidate profile",
       "currentLevel": "beginner",
       "requiredLevel": "advanced",
       "resources": [
@@ -115,68 +117,9 @@ Return ONLY a valid JSON object in this exact schema (no trailing commas, proper
     }
 
     if (!analysis || typeof analysis.readinessScore === "undefined") {
-      analysis = {
-        readinessScore: 65,
-        timeToReady: "4-6 weeks",
-        strongSkills: [
-          { skill: "Core Programming Fundamentals", level: "intermediate", note: "Good language syntax & logic" }
-        ],
-        developingSkills: [
-          { skill: "API Architecture & Security", level: "intermediate", note: "Practice token expiration and rate limiting" }
-        ],
-        missingSkills: [
-          {
-            skill: "System Design & Caching",
-            priority: "critical",
-            currentLevel: "beginner",
-            requiredLevel: "advanced",
-            resources: [
-              { title: "System Design Primer", type: "github", url: "https://github.com/donnemartin/system-design-primer", duration: "20 hrs" }
-            ]
-          },
-          {
-            skill: "Docker & Containerization",
-            priority: "high",
-            currentLevel: "beginner",
-            requiredLevel: "intermediate",
-            resources: [
-              { title: "Docker for Developers", type: "guide", url: "https://docs.docker.com/get-started/", duration: "10 hrs" }
-            ]
-          }
-        ],
-        learningPath: [
-          {
-            week: "1",
-            focus: "Core Language & Algorithms",
-            tasks: ["Solve 15 LeetCode questions in LeetCode Arena", "Review OOP & Data Structures"],
-            milestone: "15 DSA Challenges Solved"
-          },
-          {
-            week: "2",
-            focus: "Backend Frameworks & SQL Performance",
-            tasks: ["Build scalable REST APIs with database indexing", "Implement Redis caching"],
-            milestone: "Production-ready backend API"
-          },
-          {
-            week: "3",
-            focus: "System Design & DevOps Basics",
-            tasks: ["Study load balancing & microservices", "Containerize application with Docker"],
-            milestone: "Dockerized multi-container app"
-          },
-          {
-            week: "4",
-            focus: "Mock Interviews & Placement Polish",
-            tasks: ["Complete 3 Adaptive Mock Interviews on PREP-AI", "Practice behavioral STAR answers"],
-            milestone: "85+ Score on PREP-AI Adaptive Interview"
-          }
-        ],
-        topProjects: [
-          "Scalable URL Shortener with Redis caching and rate limiting",
-          "Real-time Chat / Notification service with WebSockets"
-        ],
-        certifications: ["AWS Certified Developer Associate"],
-        summary: `You have a solid foundation for ${targetRole}. Focus on containerization with Docker, caching with Redis, and practicing dynamic mock interviews on PREP-AI to reach 85%+ readiness.`
-      };
+      analysis = analyzeSkillGapDeterministically(currentSkills, targetRole, targetCompany);
+    } else {
+      analysis.analysisMode = "ai";
     }
 
     return NextResponse.json(analysis);

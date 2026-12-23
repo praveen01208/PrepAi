@@ -70,7 +70,8 @@ Tasks:
 
 3. Compare Candidate Skills vs Target Role Requirements:
    - strongSkills: Demonstrated skills matching the role
-   - missingSkills: Critical skills required for ${targetRole} not present in resume
+   - missingSkills: Critical skills required for ${targetRole} not present or not demonstrated in resume
+   - prioritizedMissingSkills: Array of objects { "skill": "...", "priority": "Critical" | "High" | "Medium", "reason": "Why it matters for ${targetRole}" }
    - recommendedSkills: High-leverage skills to learn
 
 4. Generate 3-5 Tailored Resume-Based Interview Questions that reference the candidate's exact projects, architecture choices, and stated skills.
@@ -124,6 +125,11 @@ Return ONLY a valid JSON object in this exact structure:
   "roleComparison": {
     "strongSkills": ["React", "Node.js", "PostgreSQL", "REST APIs"],
     "missingSkills": ["Docker", "Microservices Architecture", "Redis Caching", "CI/CD Pipelines"],
+    "prioritizedMissingSkills": [
+      { "skill": "Microservices Architecture", "priority": "Critical", "reason": "Core backend scalability requirement" },
+      { "skill": "Redis Caching", "priority": "High", "reason": "Expected for low-latency API performance" },
+      { "skill": "Docker", "priority": "Medium", "reason": "Containerization for consistent deployments" }
+    ],
     "recommendedSkills": ["System Design Patterns", "Kubernetes Basics"]
   },
   "resumeInterviewQuestions": [
@@ -159,6 +165,13 @@ Return ONLY a valid JSON object in this exact structure:
       analysis = analyzeResumeDeterministically(resumeText, targetRole);
     } else {
       analysis.analysisMode = "ai";
+      if (analysis.roleComparison && !analysis.roleComparison.prioritizedMissingSkills && Array.isArray(analysis.roleComparison.missingSkills)) {
+        analysis.roleComparison.prioritizedMissingSkills = analysis.roleComparison.missingSkills.map((skill, idx) => ({
+          skill,
+          priority: idx < 2 ? "Critical" : idx < 4 ? "High" : "Medium",
+          reason: `Required for ${targetRole} and not sufficiently demonstrated in resume`
+        }));
+      }
     }
 
     // Persist to DB
