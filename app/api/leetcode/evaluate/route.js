@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { createChatSession, cleanAndParseJson } from "@/utils/ClaudeAIModal";
+import { evaluateLeetCodeDeterministically } from "@/utils/leetcodeHeuristicJudge";
 
 export const maxDuration = 60;
 
@@ -52,10 +53,24 @@ JUDGE RULES & INSTRUCTIONS:
   "feedback": "Concise, insightful feedback here."
 }`;
 
-    const session = createChatSession();
-    const result = await session.sendMessage(prompt);
-    const responseText = result.response.text();
-    const evalData = cleanAndParseJson(responseText);
+    let evalData = null;
+    try {
+      const session = createChatSession();
+      const result = await session.sendMessage(prompt);
+      const responseText = result.response.text();
+      evalData = cleanAndParseJson(responseText);
+    } catch (aiErr) {
+      console.warn("[POST /api/leetcode/evaluate] AI judge unavailable, using deterministic fallback:", aiErr.message);
+    }
+
+    if (!evalData || !evalData.verdict) {
+      const fallback = evaluateLeetCodeDeterministically({
+        problemTitle,
+        language,
+        userCode,
+      });
+      return NextResponse.json(fallback);
+    }
 
     // Normalize output fields
     return NextResponse.json({
@@ -72,16 +87,6 @@ JUDGE RULES & INSTRUCTIONS:
     });
   } catch (error) {
     console.error("[POST /api/leetcode/evaluate]", error);
-    return NextResponse.json({
-      verdict: "Evaluation Incomplete",
-      score: 5.0,
-      timeComplexity: "O(?)",
-      spaceComplexity: "O(?)",
-      passedCases: "Pending",
-      runtimeMs: "N/A",
-      memoryMb: "N/A",
-      feedback:
-        "The AI judge encountered a temporary latency spike. Please click 'Submit Solution' again to re-run the test suite.",
-    });
+    return NextResponse.json({ error: "Failed to evaluate submission." }, { status: 500 });
   }
 }
